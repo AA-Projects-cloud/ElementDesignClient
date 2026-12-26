@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { SecretInput } from '../components/SecretInput';
 import { registerBackHandler } from '../services/backStack';
-import { BrandLogo } from '../components/BrandLogo';
+import { BrandLogo, BrandName } from '../components/BrandLogo';
 import { authService, AuthRole, LoginError, MAX_LOGIN_ATTEMPTS } from '../services/authService';
 import { useAuthStore } from '../store/useAuthStore';
 import { isSupabaseConfigured } from '../services/supabaseClient';
@@ -138,7 +138,7 @@ export const AuthView: React.FC = () => {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 22 }}>
           <BrandLogo size={56} />
-          <span className="brand-title" style={{ color: 'var(--ink-primary)' }}>ELEMENT DESIGN</span>
+          <BrandName titleColor="var(--ink-primary)" />
         </div>
 
         <span className="label-xs">{isForgot ? 'RESET YOUR PASSWORD' : isSignup ? 'CREATE YOUR ACCOUNT' : 'SIGN IN TO CONTINUE'}</span>

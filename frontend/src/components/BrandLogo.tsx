@@ -17,3 +17,11 @@ export const BrandLogo: React.FC<{ size?: number }> = ({ size = 40 }) => (
     }}
   />
 );
+
+/** The business name with its tagline underneath, shown beside the logo. */
+export const BrandName: React.FC<{ titleColor?: string }> = ({ titleColor }) => (
+  <div className="brand-text">
+    <span className="brand-title" style={{ color: titleColor }}>ELEMENT DESIGN</span>
+    <span className="brand-tagline">We build our creativity and your will into your life</span>
+  </div>
+);

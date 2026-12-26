@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo, BrandName } from './BrandLogo';
 import { useUiStore } from '../store/useUiStore';
 import { useQuery } from '@tanstack/react-query';
 import { clientsService } from '../services/clientsService';
@@ -79,9 +79,7 @@ export const Header: React.FC = () => {
       <div className="header-left">
         <div className="brand-badge" onClick={() => { setActiveWorkspace('admin'); setCurrentView('overview'); }} style={{ cursor: 'pointer' }}>
           <BrandLogo />
-          <div>
-            <span className="brand-title">ELEMENT DESIGN</span>
-          </div>
+          <BrandName />
         </div>
 
         {/* Workspace Mode Switcher (admins only) */}

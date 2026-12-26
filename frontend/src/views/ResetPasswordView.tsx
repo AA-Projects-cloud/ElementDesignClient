@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrandLogo } from '../components/BrandLogo';
+import { BrandLogo, BrandName } from '../components/BrandLogo';
 import { SecretInput } from '../components/SecretInput';
 import { authService } from '../services/authService';
 import { useAuthStore } from '../store/useAuthStore';
@@ -70,7 +70,7 @@ export const ResetPasswordView: React.FC = () => {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 22 }}>
           <BrandLogo size={56} />
-          <span className="brand-title" style={{ color: 'var(--ink-primary)' }}>ELEMENT DESIGN</span>
+          <BrandName titleColor="var(--ink-primary)" />
         </div>
 
         <span className="label-xs">CHOOSE A NEW PASSWORD</span>
