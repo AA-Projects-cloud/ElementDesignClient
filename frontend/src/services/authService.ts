@@ -411,7 +411,11 @@ export const authService = {
     if (isSupabaseConfigured) {
       const { error } = await supabase.auth.signInWithPassword({ email: id, password: data.password });
       if (error) {
-        if (/invalid login/i.test(error.message)) throw new CredentialError('Incorrect email or password.');
+        if (/invalid login/i.test(error.message)) {
+          // Say so when no account uses this email. If the check is unavailable, keep the general message.
+          const { data: exists } = await supabase.rpc('account_exists', { p_email: id });
+          throw new CredentialError(exists === false ? 'No similar user found.' : 'Incorrect email or password.');
+        }
         throw new Error(friendlyAuthError(error.message));
       }
 
