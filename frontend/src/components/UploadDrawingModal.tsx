@@ -15,7 +15,6 @@ export const UploadDrawingModal: React.FC = () => {
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [locChoice, setLocChoice] = useState('');
   const [newLocation, setNewLocation] = useState('');
-  const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [sheetTitle, setSheetTitle] = useState('');
   const [sheetCode, setSheetCode] = useState('');
@@ -36,18 +35,21 @@ export const UploadDrawingModal: React.FC = () => {
     queryFn: clientsService.getClients,
   });
 
-  // Match the typed customer name + phone number to a customer record (phone compared by its last 10 digits).
+  // The phone number is the customer's unique ID: find the record by its last 10 digits.
   const digits = (v: string) => v.replace(/\D/g, '').slice(-10);
-  const norm = (v: string) => v.trim().toLowerCase().replace(/\s+/g, ' ');
-  const lookingUp = customerName.trim() !== '' || customerPhone.trim() !== '';
-  const matchedClient = lookingUp
-    ? clients.find(
-        (c) =>
-          norm(c.name) === norm(customerName) &&
-          digits(c.phone).length >= 6 &&
-          digits(c.phone) === digits(customerPhone)
-      )
-    : undefined;
+  const lookingUp = customerPhone.trim() !== '';
+  const phoneMatches = digits(customerPhone).length === 10
+    ? clients.filter((c) => digits(c.phone || '') === digits(customerPhone))
+    : [];
+  // Never guess between two customers who share a number
+  const matchedClient = phoneMatches.length === 1 ? phoneMatches[0] : undefined;
+  const customerName = matchedClient?.name ?? '';
+  const lookupProblem =
+    digits(customerPhone).length < 10
+      ? 'Enter the 10-digit mobile number.'
+      : phoneMatches.length > 1
+      ? `More than one customer has this number: ${phoneMatches.map((c) => c.name).join(', ')}.`
+      : 'No customer found with this phone number.';
   const matchedProjects = matchedClient ? projects.filter((p) => p.clientId === matchedClient.id) : [];
   // The project the file will be filed under
   const resolvedProjectId = lookingUp
@@ -70,7 +72,7 @@ export const UploadDrawingModal: React.FC = () => {
     mutationFn: async () => {
       if (!file) throw new Error('Please select a PDF, image or video file');
       if (lookingUp && !matchedClient) {
-        throw new Error('No customer found with that name and phone number. Check the details, or clear both fields to pick a project manually.');
+        throw new Error(`${lookupProblem} Check the number, or clear it to pick a project manually.`);
       }
       const targetProjectId = resolvedProjectId;
       if (!targetProjectId) throw new Error('No project found');
@@ -114,7 +116,6 @@ export const UploadDrawingModal: React.FC = () => {
       setSheetTitle('');
       setSheetCode('');
       setNote('');
-      setCustomerName('');
       setCustomerPhone('');
       setLocChoice('');
       setNewLocation('');
@@ -218,8 +219,8 @@ export const UploadDrawingModal: React.FC = () => {
                   type="text"
                   className="form-input"
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="e.g. Rahul Sharma"
+                  readOnly
+                  placeholder="Fills in from phone number"
                 />
               </div>
               <div className="form-group">
@@ -243,9 +244,7 @@ export const UploadDrawingModal: React.FC = () => {
               >
                 {matchedClient
                   ? `Customer found: ${matchedClient.name} — this file will appear in their dashboard.`
-                  : customerName.trim() && customerPhone.trim()
-                  ? 'No customer found with that name and phone number.'
-                  : 'Enter both the customer name and phone number.'}
+                  : lookupProblem}
               </div>
             )}
 
