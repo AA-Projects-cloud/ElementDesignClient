@@ -39,18 +39,19 @@ export const Header: React.FC = () => {
       }),
     [notificationsOpen, userMenuOpen]
   );
-  const [timeStr, setTimeStr] = useState('11:42 BST • STUDIO 01');
+  const [timeStr, setTimeStr] = useState('');
 
-  // Clock updating every minute
+  // Live 12-hour clock in the viewer's local time
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      const hours = String(now.getHours()).padStart(2, '0');
+      const hours = now.getHours() % 12 || 12;
       const mins = String(now.getMinutes()).padStart(2, '0');
-      setTimeStr(`${hours}:${mins} BST • STUDIO 01`);
+      const period = now.getHours() < 12 ? 'AM' : 'PM';
+      setTimeStr(`${hours}:${mins} ${period}`);
     };
     updateTime();
-    const interval = setInterval(updateTime, 60000);
+    const interval = setInterval(updateTime, 1000);
     return () => clearInterval(interval);
   }, []);
 
@@ -117,7 +118,7 @@ export const Header: React.FC = () => {
         <div className="studio-status-indicator">
           <span className="status-live-dot" />
           <Clock size={12} style={{ display: 'inline', marginRight: 4 }} />
-          <span>{timeStr}</span>
+          <span style={{ whiteSpace: 'nowrap' }}>{timeStr}</span>
         </div>
 
         {/* Notification Bell Dropdown (admins, and customers once the live database is connected) */}
